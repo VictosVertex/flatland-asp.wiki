@@ -1,5 +1,3 @@
-# Basic Instance
-
 > **Disclaimer**
 > Keep in mind that this project is in very early development, so even basic representations may still be subject to change
 
@@ -18,7 +16,7 @@ Since the main idea of Flatland is to have **agents** choose **actions**, based 
 
 Cells are the most basic building blocks of Flatland, the basic instance represents them as:
 
-```sh
+```
 cell(X,Y,C,O).
 ```
 
@@ -30,7 +28,7 @@ cell(X,Y,C,O).
 <details>
 <summary>Example</summary>
 
-```sh
+```
 cell(3,2,1,2).
 ```
 
@@ -42,7 +40,7 @@ Represents a cell at position (3,2) (or (2,3) in Flatland) which is a straight r
 
 At each decision step the agent has to pick an action from their action space. This action space is defined by the cell type, cell orientation and orientation of the agent. Also each action may or may not result in a change in the agent's orientation. To make this information readily available it is condensed in one literal.
 
-```sh
+```
 possible_action(C,Oa,A,OC).
 ```
 
@@ -54,7 +52,7 @@ possible_action(C,Oa,A,OC).
 <details>
 <summary>Example</summary>
 
-```sh
+```
 possible_action(1,1,4,0).
 ```
 
@@ -66,7 +64,7 @@ Represents the halting (4) action an eastward (1) oriented agent on a straight t
 
 Agents represent trains which have the task to get from their starting position to a target station. To convey this idea agents in FlatlandASP are represented by two literals, the **agent** (which describes the **starting** properties of the agent) and the **agent_target**.
 
-```sh
+```
 agent(I,X,Y,O,D).
 ```
 
@@ -76,7 +74,7 @@ agent(I,X,Y,O,D).
 - O - Orientation (N=0, E=1, S=2, W=3)
 - D - Earliest departure (time step)
 
-```ASP
+```
 agent_target(I,X,Y).
 ```
 
@@ -86,7 +84,7 @@ agent_target(I,X,Y).
 <details>
 <summary>Example</summary>
 
-```sh
+```
 agent(0,2,3,2,0).
 agent_target(0,5,2).
 ```
