@@ -1,7 +1,12 @@
-- [[Home]]
-- [[Getting Started]]
-- [[Flatland]]
+<ul>
+<li>[[Home]]</li>
+<li>[[Getting Started]]</li>
+<li>[[Flatland]]</li>
+</ul>
 
-  **ASP**
+**ASP**
 
-- [[Basic Instance]]
+<ul>
+<li>[[Basic Instance]]</li>
+
+</ul>
