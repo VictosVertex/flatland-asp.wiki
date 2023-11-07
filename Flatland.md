@@ -1,4 +1,4 @@
-Flatland tries to provide a **framework** which helps to investigate and test various new approaches to the VRSP. Instead of a complete physics based simulation, Flatland reduces the complexity by simulating agents in a **2D-Grid environment**. It provides ways to **generate environments**, handle **agent movements** based on action spaces and **observations**, simulate **disruptive events**, implement **machine learning** techniques and more.
+Flatland provides a **framework** which helps to investigate and test various new approaches to the VRSP. Instead of a complete physics based simulation, Flatland reduces the complexity by simulating agents in a **2D-Grid environment**. It provides ways to **generate environments**, handle **agent movements** based on action spaces and **observations**, simulate **disruptive events**, implement **machine learning** techniques and more.
 
 ### Agents
 
