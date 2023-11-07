@@ -1,6 +1,6 @@
-- [Home](Home.md)
-- [Flatland](Flatland.md)
+- [[Home]]
+- [[Flatland]]
 
 ##### ASP
 
-- [Basic Instance](Basic-Instance.md)
+- [[Basic Instance]]
