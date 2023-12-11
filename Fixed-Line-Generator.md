@@ -1,5 +1,3 @@
-# Fixed Line Generator
-
 In Flatland start- and endpoints as well as starting orientations of agents are defined using
 line generators. The most commonly used generator for basic environments is the `SparseLineGen` (`sparse_line_generator`) which assigns agents to random starting and ending positions and chooses a random (but feasible) orientation.
 
