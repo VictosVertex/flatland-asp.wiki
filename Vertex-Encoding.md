@@ -9,7 +9,7 @@ Before any graph can be created some preprocessing has to be done to ensure easy
 In order to construct paths from transitions, first valid transitions have to be defined.
 A transition from `P` to `P'` is possible if and only if there exists a valid `delta` from `cell(P,O,D)` to `cell(P',_,_)`.
 
-```python
+```java
 poss_trans((X,Y),O,(X',Y'),D) :-    cell((X,Y),O,D),
                                     cell((X',Y'),_,_),
                                     delta(D, (DX,DY)),
