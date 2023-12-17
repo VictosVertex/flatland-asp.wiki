@@ -9,7 +9,7 @@ Before any graph can be created some preprocessing has to be done to ensure easy
 In order to construct paths from transitions, first valid transitions have to be defined.
 A transition from `P` to `P'` is possible if and only if there exists a valid `delta` from `cell(P,O,D)` to `cell(P',_,_)`.
 
-```prolog
+```python
 poss_trans((X,Y),O,(X',Y'),D) :-    cell((X,Y),O,D),
                                     cell((X',Y'),_,_),
                                     delta(D, (DX,DY)),
@@ -28,7 +28,7 @@ poss_trans((X,Y),O,(X',Y'),D) :-    cell((X,Y),O,D),
 
 It is mostly possible to differentiate cells that should and should not be turned into vertices of the graph by the amount of choices they allow. Thus providing a count for each cell (type would actually be sufficient) is advisable.
 
-```prolog
+```
 count(P,O,C) :-             C = #count{D:cell(P,O,D)},cell(P,O,_).
 ```
 
@@ -48,7 +48,7 @@ Vertices are the points of interest of the environment. These include start and 
 
 For this reason there are multiple definitions for vertices.
 
-```prolog
+```python
 vertex(P) :-                schedule(_,P,_,O,_).
 vertex(P) :-                schedule(_,_,P,O,_).
 vertex(P) :-                cell(P,O,D), count(P,O,C), C>1.
@@ -66,7 +66,7 @@ vertex(P) :-                cell(P,0,_), count(P,0,1),
 
 A path is a sequence of possible transitions starting at some vertex and ending as soon as another vertex is found. This ensures that all path elements except the first and last only require forward movements and don't allow collisions.
 
-```prolog
+```python
 path(P,O,D,P',D,1) :-       vertex(P),
                             poss_trans(P,O,P',D).
 
@@ -88,7 +88,7 @@ path(P,O,D,P'',D',L+1) :-   path(P,O,D,P',O',L),
 
 Since vertices are already defined, only edges are missing to complete the representation of a graph. An edge is simply the last instantiation of a path where the end point is another vertex.
 
-```prolog
+```python
 edge(P,O,D,P',D',L) :-      vertex(P), vertex(P'), path(P,O,D,P',D',L).
 ```
 
@@ -109,7 +109,7 @@ All atoms in the following section follow the `WHO`, `WHERE`, `WHEN` schema and 
 
 This defines the time at which some agent arrives at a certain vertex, starting with the starting position of the agent, where the agent 'arrives' at the time step the agent would spawn in Flatland.
 
-```prolog
+```python
 arrival(ID,P,O,E) :-        schedule(ID,P,_,O,E).
 ```
 
@@ -124,7 +124,7 @@ arrival(ID,P,O,E) :-        schedule(ID,P,_,O,E).
 
 If an agent arrived at a certain vertex, then said vertex is marked as occupied by the agent at the time of arrival.
 
-```prolog
+```python
 occupied(ID,P,O,T) :-       arrival(ID,P,O,T).
 ```
 
@@ -139,7 +139,7 @@ occupied(ID,P,O,T) :-       arrival(ID,P,O,T).
 
 If an agent occupies a vertex at some time step, they may choose to either depart in some direction onto an edge or occupy the position for another time step.
 
-```prolog
+```python
 1{departure(ID,P,D,T):cell(P,O,D);occupied(ID,P,O,T+1)}1:-    vertex(P),
                                                               occupied(ID,P,O,T),
                                                               limit(L),
@@ -158,7 +158,7 @@ If an agent occupies a vertex at some time step, they may choose to either depar
 
 If an agent departs in direction of an edge, then it is marked for the duration the agent is on it.
 
-```prolog
+```python
 blocked(ID,P,P',B) :-       departure(ID,P,D,T), edge(P,_,D,P',D',L), B=T..T+L-1.
 ```
 
@@ -172,7 +172,7 @@ blocked(ID,P,P',B) :-       departure(ID,P,D,T), edge(P,_,D,P',D',L), B=T..T+L-1
 
 If the agent departed from a vertex and the next cell is also a vertex, then the agent arrives at the vertex in the next time step.
 
-```prolog
+```python
 arrival(ID,P',D',T+1) :-    departure(ID,P,D,T), edge(P,_,D,P',D',1).
 ```
 
@@ -180,7 +180,7 @@ arrival(ID,P',D',T+1) :-    departure(ID,P,D,T), edge(P,_,D,P',D',1).
 
 If the next cell is not a vertex, so if the edge is longer than 1, then this opens up a choice. In the last cell of the path describing the edge the agent may choose to arrive at the vertex or to halt for another time step. The atoms `arrive` and `wait` describe the actions resulting in `arrival` or `blocked`. For this rule alone they would be not required, but it helps later in the transformation to Flatland actions.
 
-```prolog
+```python
 1{arrive(ID,P',D',B);wait(ID,P,P',B)}1 :-   departure(ID,P,D,T),
                                             edge(P,_,_,P',D',L),
                                             L>1,
@@ -192,13 +192,13 @@ If the next cell is not a vertex, so if the edge is longer than 1, then this ope
 
 Waiting blocks the edge one more time step
 
-```prolog
+```python
 blocked(ID,P,P',T+1) :- wait(ID,P,P',T).
 ```
 
 Arriving results in arrival at the vertex in the next time step
 
-```prolog
+```python
 arrival(ID,P',D,T+1) :- arrive(ID,P',D,T).
 ```
 
@@ -206,7 +206,7 @@ arrival(ID,P',D,T+1) :- arrive(ID,P',D,T).
 
 If an agent arrives at a vertex representing their target, then they are marked as done.
 
-```prolog
+```python
 done(ID,T) :-               arrival(ID,P,_,T),schedule(ID,_,P,_,_).
 ```
 
@@ -223,7 +223,7 @@ Because Flatland uses actions `left`,`forward`,`right` and `halt`, the solutions
 
 If an agent did not depart from a vertex they occupy, then they chose to halt.
 
-```prolog
+```python
 agent_action(ID,4,T) :-     occupied(ID,P,_,T), not departure(ID,P,_,T), not done(ID,T).
 ```
 
@@ -235,7 +235,7 @@ agent_action(ID,4,T) :-     occupied(ID,P,_,T), not departure(ID,P,_,T), not don
 
 Waiting (on the last path-segment) directly results in a halting action.
 
-```prolog
+```python
 agent_action(ID,4,T) :-     wait(ID,_,_,T).
 ```
 
@@ -243,19 +243,19 @@ agent_action(ID,4,T) :-     wait(ID,_,_,T).
 
 If an agent only had one choice when departing, then the agent must've moved forward.
 
-```prolog
+```python
 agent_action(ID,2,T) :-     occupied(ID,P,O,T), departure(ID,P,_,T), count(P,O,1).
 ```
 
 If an agent departed in the same direction they arrived in, then they also must've moved forward.
 
-```prolog
+```python
 agent_action(ID,2,T) :-     occupied(ID,P,O,T), departure(ID,P,O,T).
 ```
 
 If an agent departed onto an edge, then the only choice of movement afterwards is forward (until the last segment of the edge).
 
-```prolog
+```python
 agent_action(ID,2,F) :-     departure(ID,P,D,T),
                             edge(P,_,D,P',D',L),
                             F=(T+1)..T+L-2,
@@ -265,7 +265,7 @@ agent_action(ID,2,F) :-     departure(ID,P,D,T),
 
 If an agent decided to arrive, then that required a forward movement off the edge.
 
-```prolog
+```python
 agent_action(ID,2,T) :-     arrive(ID,_,_,T).
 ```
 
@@ -273,7 +273,7 @@ agent_action(ID,2,T) :-     arrive(ID,_,_,T).
 
 If an agent departed while having multiple choices and the choice resulted in a counter clockwise rotation, then the agent must've turned left.
 
-```prolog
+```python
 agent_action(ID, 1, T) :-   occupied(ID,P,O,T),
                             departure(ID,P,D,T),
                             D=(O+3)\4,
@@ -283,7 +283,7 @@ agent_action(ID, 1, T) :-   occupied(ID,P,O,T),
 
 If an agent departed while having multiple choices and the choice resulted in a clockwise rotation, then the agent must've turned right.
 
-```prolog
+```python
 agent_action(ID, 3, T) :-   occupied(ID,P,O,T),
                             departure(ID,P,D,T),
                             D=(O+1)\4,
@@ -299,7 +299,7 @@ The following constraints ensure collision-free paths and require all agents to 
 
 Every agent must reach their target at some point in time.
 
-```prolog
+```python
 :- not done(ID,_), schedule(ID,_,_,_,_).
 ```
 
@@ -307,7 +307,7 @@ Every agent must reach their target at some point in time.
 
 Two agents can't occupy the same vertex.
 
-```prolog
+```python
 :- arrival(ID,P,_,T), occupied(ID',P,_,T), ID!=ID'.
 ```
 
@@ -315,13 +315,13 @@ Two agents can't occupy the same vertex.
 
 Two agents can't take opposing paths at the same time.
 
-```prolog
+```python
 :- blocked(ID,P',P,B), blocked(ID',P,P',B), ID!=ID'.
 ```
 
 Two agents can't take the same path at the same time. (This was a deliberate choice, as moving backwards is not possible in Flatland, this constraint ensures that no trains are stuck behind another in case malfunctions are introduced)
 
-```prolog
+```python
 :- blocked(ID,P,P',B), blocked(ID',P,P',B), ID!=ID'.
 ```
 
@@ -329,6 +329,6 @@ Two agents can't take the same path at the same time. (This was a deliberate cho
 
 Currently this encoding only optimizes for the time agents are done.
 
-```prolog
+```
 #minimize {T:done(_,T)}.
 ```
